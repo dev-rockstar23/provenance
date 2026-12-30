@@ -1,0 +1,56 @@
+:root {
+  /* ── Backgrounds ─────────────────────────────────── */
+  --color-bg-primary:    #070A12;   /* Obsidian — page background */
+  --color-bg-secondary:  #0B1020;   /* Deep Navy — section backgrounds */
+  --color-bg-surface:    #111827;   /* Graphite — card/panel surfaces */
+  --color-bg-elevated:   #161E2E;   /* Elevated Surface — modals, dropdowns */
+
+  /* ── Accents ─────────────────────────────────────── */
+  --color-accent-cyan:   #00D1FF;   /* Electric Cyan — active interactions */
+  --color-accent-blue:   #2979FF;   /* Cyber Blue — links, secondary actions */
+  --color-accent-violet: #8B5CF6;   /* Neon Violet — selective hierarchy */
+  --color-muted-silver:  #C6CEDB;   /* Supporting text */
+
+  /* ── Text ────────────────────────────────────────── */
+  --color-text-primary:  #E2E8F0;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted:    #64748B;
+  --color-text-code:     #00D1FF;   /* Monospace hashes, evidence IDs */
+
+  /* ── Status ──────────────────────────────────────── */
+  --color-status-verified: #22C55E;
+  --color-status-warning:  #F59E0B;
+  --color-status-critical: #EF4444;
+  --color-status-info:     #38BDF8;
+
+  /* ── Borders & Glows ─────────────────────────────── */
+  --color-border:          rgba(0, 209, 255, 0.12);
+  --color-border-subtle:   rgba(255, 255, 255, 0.06);
+  --color-glow-cyan:       rgba(0, 209, 255, 0.15);
+  --color-glow-cyan-strong: rgba(0, 209, 255, 0.35);
+  --color-glow-green:      rgba(34, 197, 94, 0.15);
+  --color-glow-red:        rgba(239, 68, 68, 0.15);
+  --color-glow-violet:     rgba(139, 92, 246, 0.15);
+
+  /* ── shadcn/ui CSS variable mappings ─────────────── */
+  --background:       0 0% 2.7%;         /* #070A12 */
+  --foreground:       214 32% 91%;        /* #E2E8F0 */
+  --card:             222 47% 7%;         /* #0B1020 */
+  --card-foreground:  214 32% 91%;
+  --popover:          222 47% 10%;        /* #111827 */
+  --popover-foreground: 214 32% 91%;
+  --primary:          193 100% 50%;       /* #00D1FF */
+  --primary-foreground: 222 47% 4%;
+  --secondary:        222 47% 10%;
+  --secondary-foreground: 214 32% 91%;
+  --muted:            222 47% 12%;
+  --muted-foreground: 215 20% 50%;
+  --accent:           222 47% 14%;
+  --accent-foreground: 214 32% 91%;
+  --destructive:      0 72% 51%;          /* #EF4444 */
+  --destructive-foreground: 214 32% 91%;
+  --border:           193 100% 50% / 0.12;
+  --input:            222 47% 12%;
+  --ring:             193 100% 50%;
+  --radius: 0.5rem;
+}

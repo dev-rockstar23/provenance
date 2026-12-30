@@ -1,0 +1,16 @@
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.venv/
+.venv_new/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+test_secure_storage/
+secure_storage/
+*.db
+*.sqlite
+*.sqlite3

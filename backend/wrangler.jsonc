@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "provenance-api",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2025-11-17",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "ProvenanceApiContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PROVENANCE_API",
+        "class_name": "ProvenanceApiContainer"
+      }
+    ]
+  },
+  "exports": {
+    "ProvenanceApiContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "vars": {
+    "ENV": "production",
+    "LOG_LEVEL": "INFO",
+    "JWT_ALGORITHM": "HS256",
+    "JWT_ACCESS_TOKEN_EXPIRE_MINUTES": "60",
+    "JWT_ADMIN_TOKEN_EXPIRE_MINUTES": "30",
+    "SECURE_STORAGE_PATH": "/tmp/secure_storage",
+    "STORAGE_BACKEND": "r2"
+  }
+}

@@ -1,0 +1,63 @@
+# ── Environment & secrets ─────────────────────────────────────────────────────
+.env
+*.env
+!.env.example
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+backend/.venv_new/
+dist/
+build/
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Database files ────────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+provenance_dev.db
+
+# ── Evidence storage — NEVER commit evidence files ───────────────────────────
+backend/secure_storage/
+secure_storage/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+.wrangler/
+.dev.vars
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# ── IDE & OS ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Coverage ──────────────────────────────────────────────────────────────────
+htmlcov/
+.coverage
+coverage.xml
+
+# Temp script output
+backend/scripts/users_*.txt
+backend/users_output.txt
