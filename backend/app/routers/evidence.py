@@ -34,7 +34,12 @@ from app.security.rbac import get_current_user, require_role
 from app.services.audit import append_audit_log
 from app.services.fingerprint import compute_sha256
 from app.services.encryption import encrypt_file, decrypt_bytes
-from app.services.object_storage import StorageError, read_file, store_file
+from app.services.object_storage import (
+    StorageError,
+    is_object_storage_reference,
+    read_file,
+    store_file,
+)
 from app.config import settings
 
 router = APIRouter(prefix="/evidence", tags=["Evidence"])
@@ -229,7 +234,7 @@ async def register_evidence(
         if os.path.exists(encrypted_path):
             os.unlink(encrypted_path)
         raise HTTPException(503, "Evidence storage is unavailable") from exc
-    if storage_reference.startswith("r2://"):
+    if is_object_storage_reference(storage_reference):
         os.unlink(encrypted_path)
 
     # 11. Create evidence record

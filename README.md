@@ -137,10 +137,27 @@ and sign in; an unauthenticated tab opens the login page instead of defaulting t
 | `TWO_FACTOR_API_KEY` | 2Factor.in API key |
 | `CORS_ORIGINS` | Comma-separated allowed origins |
 | `SECURE_STORAGE_PATH` | Evidence storage directory (default: `./secure_storage`) |
-| `STORAGE_BACKEND` | `local` for development, `r2` for Cloudflare |
+| `STORAGE_BACKEND` | `local`, `r2`, or `supabase` |
 | `R2_ACCOUNT_ID`, `R2_BUCKET_NAME` | Cloudflare R2 account and private bucket |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Bucket-scoped R2 S3 credentials |
+| `SUPABASE_STORAGE_ENDPOINT` | Supabase project's S3-compatible Storage endpoint |
+| `SUPABASE_STORAGE_REGION`, `SUPABASE_STORAGE_BUCKET_NAME` | Supabase project region and private bucket |
+| `SUPABASE_STORAGE_ACCESS_KEY_ID`, `SUPABASE_STORAGE_SECRET_ACCESS_KEY` | Supabase Storage S3 credentials |
 | `ENV` | `development` or `production` |
+
+Supabase PostgreSQL stores application records; evidence and report files are
+stored separately. For durable evidence storage, use a private Supabase Storage
+bucket and set `STORAGE_BACKEND=supabase`. The default `local` backend is not
+persistent on Render Free. Keep storage credentials in Render environment
+variables, never in source control. The migration utility
+`python -m scripts.migrate_storage_to_supabase` copies accessible local files
+and updates their database references; run it only while those source files
+remain available.
+
+Create the bucket and obtain the endpoint, region, and S3 credentials from
+**Supabase Dashboard → Storage → S3 Connection**. Supabase S3 access keys are
+server-side credentials with broad bucket access and bypass Storage RLS; never
+put them in frontend variables or source control.
 
 ### Frontend (`frontend/.env`)
 
@@ -169,10 +186,9 @@ DATABASE_URL_POOLER=postgresql+asyncpg://postgres.[REF]:[PASS]@aws-0-ap-south-1.
 
 ## Deployment
 
-The frontend is deployed to Cloudflare Pages, the FastAPI backend runs in a
-Cloudflare Container, and encrypted evidence and reports are stored in R2.
-See [CLOUDFLARE_DEPLOYMENT.md](./CLOUDFLARE_DEPLOYMENT.md) for setup, secrets,
-deployment, and migration steps for existing local evidence.
+The frontend is deployed to Cloudflare Pages, the FastAPI backend runs on
+Render, and PostgreSQL runs on Supabase. Evidence and reports can use a private
+Supabase Storage bucket; configure it separately from the database connection.
 
 ---
 
@@ -189,7 +205,7 @@ deployment, and migration steps for existing local evidence.
 | Security | Argon2id, AES-256-GCM, Ed25519, SHA-256, HMAC |
 | SMS OTP | 2Factor.in |
 | PDF | WeasyPrint + Jinja2 |
-| Hosting | Cloudflare Pages + Containers + R2 |
+| Hosting | Cloudflare Pages + Render + Supabase |
 
 ---
 

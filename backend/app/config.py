@@ -28,11 +28,16 @@ class Settings(BaseSettings):
     # ── Application ───────────────────────────────────────────────────────────
     CORS_ORIGINS: str = "http://localhost:5173"
     SECURE_STORAGE_PATH: str = "./secure_storage"
-    STORAGE_BACKEND: Literal["local", "r2"] = "local"
+    STORAGE_BACKEND: Literal["local", "r2", "supabase"] = "local"
     R2_ACCOUNT_ID: str = ""
     R2_BUCKET_NAME: str = ""
     R2_ACCESS_KEY_ID: str = ""
     R2_SECRET_ACCESS_KEY: str = ""
+    SUPABASE_STORAGE_ENDPOINT: str = ""
+    SUPABASE_STORAGE_REGION: str = ""
+    SUPABASE_STORAGE_BUCKET_NAME: str = ""
+    SUPABASE_STORAGE_ACCESS_KEY_ID: str = ""
+    SUPABASE_STORAGE_SECRET_ACCESS_KEY: str = ""
     ENV: str = "development"
     LOG_LEVEL: str = "INFO"
 

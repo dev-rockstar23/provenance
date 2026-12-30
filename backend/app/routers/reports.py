@@ -21,7 +21,12 @@ from app.models.user import User
 from app.schemas.report import GenerateReportRequest
 from app.security.rbac import get_current_user, require_role
 from app.services.audit import append_audit_log
-from app.services.object_storage import StorageError, read_file, store_file
+from app.services.object_storage import (
+    StorageError,
+    is_object_storage_reference,
+    read_file,
+    store_file,
+)
 from app.config import settings
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -166,7 +171,7 @@ async def generate_report(
         if os.path.exists(pdf_path):
             os.unlink(pdf_path)
         raise HTTPException(503, "Report storage is unavailable") from exc
-    if storage_reference.startswith("r2://"):
+    if is_object_storage_reference(storage_reference):
         os.unlink(pdf_path)
 
     # Save report record
