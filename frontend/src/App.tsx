@@ -9,6 +9,7 @@ import { api } from '@/api'
 import type { User } from '@/api/types'
 import ClickSpark from '@/components/react-bits/ClickSpark/ClickSpark'
 import Crosshair from '@/components/react-bits/Crosshair/Crosshair'
+import TargetCursor from '@/components/react-bits/TargetCursor/TargetCursor'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -84,6 +85,17 @@ export default function App() {
               gap={8}
               clickPulse
               hideCursor={false}
+            />
+            <TargetCursor
+              spinDuration={2}
+              hideDefaultCursor
+              parallaxOn
+              blendMode="normal"
+              size={36}
+              cornerSize={14}
+              thickness={3}
+              dotSize={6}
+              targetSelector="a, button, [role='button'], input, select, textarea"
             />
             <RouterProvider router={router} />
             <Toaster

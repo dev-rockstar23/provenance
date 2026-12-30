@@ -26,7 +26,7 @@ function getBreadcrumb(pathname: string): string[] {
   if (pathname.startsWith('/evidence/') && pathname.endsWith('/verify'))   return ['Evidence', 'Verification']
   if (pathname.startsWith('/evidence/') && pathname.endsWith('/custody'))  return ['Evidence', 'Chain of Custody']
   if (pathname.startsWith('/evidence/')) return ['Evidence', 'Detail']
-  return ['PROVENANCE']
+  return ['Provenance']
 }
 
 export default function TopNav() {

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, Shield, Lock } from 'lucide-react'
+import { Eye, EyeOff, Lock } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -80,13 +80,14 @@ export default function Login() {
           {/* Header */}
           <div className="text-center space-y-2">
             <div className="flex items-center justify-center mb-4">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(0,209,255,0.1)', border: '1px solid rgba(0,209,255,0.3)' }}>
-                <Shield className="w-5 h-5 text-accent-cyan" />
-              </div>
+              <img
+                src="/Provenance-Shield-Tech-Logo-p.png"
+                alt="Provenance logo"
+                className="w-10 h-10 object-contain"
+              />
             </div>
             <h1 className="font-mono text-2xl font-semibold text-accent-cyan tracking-widest">
-              PROVENANCE
+              Provenance
             </h1>
             <p className="text-text-muted text-xs font-mono tracking-wide">
               Digital Evidence Provenance &amp; Custody Management System
@@ -153,7 +154,7 @@ export default function Login() {
           </Tabs>
 
           <p className="text-center font-mono text-[10px]" style={{ color: 'rgba(100,116,139,0.5)' }}>
-            PROVENANCE v1.0 — Forensic Evidence Management Platform
+            Provenance v1.0 — Forensic Evidence Management Platform
           </p>
         </div>
       </motion.div>

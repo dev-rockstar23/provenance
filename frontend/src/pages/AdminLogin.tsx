@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Shield, Lock, Eye, EyeOff } from 'lucide-react'
+import { Lock, Eye, EyeOff } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -78,16 +78,17 @@ export default function AdminLogin() {
           {/* Header */}
           <div className="text-center space-y-2">
             <div className="flex items-center justify-center mb-4">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.3)' }}>
-                <Shield className="w-5 h-5 text-accent-violet" />
-              </div>
+              <img
+                src="/Provenance-Shield-Tech-Logo-p.png"
+                alt="Provenance logo"
+                className="w-10 h-10 object-contain"
+              />
             </div>
             <h1 className="font-mono text-xl font-semibold text-accent-violet tracking-widest">
-              ADMIN ACCESS
+              Provenance
             </h1>
             <p className="text-text-muted text-xs font-mono">
-              Enter your admin credentials
+              Admin access — enter your admin credentials
             </p>
           </div>
 
@@ -150,7 +151,7 @@ export default function AdminLogin() {
           </form>
 
           <p className="text-center font-mono text-[10px]" style={{ color: 'rgba(100,116,139,0.4)' }}>
-            PROVENANCE v1.0 — Admin Panel
+            Provenance v1.0 — Admin Panel
           </p>
         </div>
       </motion.div>

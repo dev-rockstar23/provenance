@@ -80,24 +80,22 @@ export default function Sidebar({ className }: Props) {
               transition={{ duration: 0.15 }}
               className="flex items-center gap-2 min-w-0"
             >
-              <div className="w-6 h-6 rounded bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center flex-shrink-0">
-                <Shield className="w-3 h-3 text-accent-cyan" />
-              </div>
+              <img
+                src="/Provenance-Shield-Tech-Logo-p.png"
+                alt="Provenance logo"
+                className="w-7 h-7 object-contain flex-shrink-0"
+              />
               <span className="font-mono text-sm font-semibold text-accent-cyan tracking-wider truncate">
-                PROVENANCE
+                Provenance
               </span>
             </motion.div>
           )}
           {collapsed && (
-            <motion.div
-              key="icon"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="w-6 h-6 rounded bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center mx-auto"
-            >
-              <Shield className="w-3 h-3 text-accent-cyan" />
-            </motion.div>
+            <img
+              src="/Provenance-Shield-Tech-Logo-p.png"
+              alt="Provenance logo"
+              className="w-7 h-7 object-contain mx-auto"
+            />
           )}
         </AnimatePresence>
 
@@ -128,6 +126,7 @@ export default function Sidebar({ className }: Props) {
               )
             }
             title={collapsed ? item.label : undefined}
+            data-cursor-label={item.label}
           >
             <item.icon className="w-4 h-4 flex-shrink-0" />
             <AnimatePresence mode="wait">
