@@ -65,7 +65,7 @@ cp .env.example .env
 #   4. Set CORS_ORIGINS=http://localhost:5173
 ```
 
-### 4. Run Alembic migrations (creates all 10 tables in Supabase)
+### 4. Run Alembic migrations (bootstraps the core schema and applies incremental changes)
 
 ```bash
 # From backend/ with venv active:
@@ -181,6 +181,31 @@ DATABASE_URL_POOLER=postgresql+asyncpg://postgres.[REF]:[PASS]@aws-0-ap-south-1.
 ```
 
 > ⚠️ Supabase free tier pauses inactive projects after 7 days. Un-pause from the dashboard if the app stops responding.
+
+### Merge a local SQLite database
+
+The one-off migration script defaults to a read-only dry run. It merges users
+and cases without overwriting production rows, archives the source audit chain
+in `legacy_audit_archive` instead of altering the live audit chain, and skips
+temporary OTP challenges. Existing production password hashes are never
+replaced. Environment secrets are not database records and are not migrated.
+
+Rotate any secrets exposed in chat and update the local environment file before
+running the script. Never paste connection strings or keys into chat or source
+control. From the backend directory, first run a dry run:
+
+```powershell
+python scripts\migrate_local_sqlite_to_supabase.py `
+  --source "C:\path\to\backend\provenance_dev.db" `
+  --env-file "C:\path\to\backend\.env" `
+  --expected-project-ref "<SUPABASE_PROJECT_REF>"
+```
+
+Review the counts and resolve any reported conflicts before rerunning with
+`--apply`. The script creates a local SQLite backup and commits the target
+changes in one transaction. Archived audit signatures are preserved verbatim;
+the script checks hash-link continuity but does not claim cryptographic
+verification.
 
 ---
 

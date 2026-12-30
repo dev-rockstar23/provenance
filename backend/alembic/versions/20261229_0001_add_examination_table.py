@@ -1,7 +1,7 @@
 """add_examination_table
 
 Revision ID: 20261229_0001
-Revises: 
+Revises: 20261229_0000
 Create Date: 2026-12-29 17:00:00.000000
 
 """
@@ -12,7 +12,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = '20261229_0001'
-down_revision: Union[str, None] = None
+down_revision: Union[str, None] = '20261229_0000'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
