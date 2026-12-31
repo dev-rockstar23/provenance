@@ -31,7 +31,9 @@ from app.security.passwords import (
 )
 from app.security.rbac import get_current_user
 from app.services.audit import append_audit_log
-from app.integrations.twofactor import generate_otp
+from app.integrations.twofactor import (
+    TwoFactorError, generate_otp, send_otp_autogen, verify_otp_autogen,
+)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -167,42 +169,26 @@ async def admin_otp_request(
         )
         return _ok
 
-    # 1. Generate OTP locally
+    # 1. Generate a local OTP and HMAC hash — kept as the dev/fallback path
     otp = generate_otp()
     otp_hash = hash_otp(otp)
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRY_MINUTES)
 
-    # 2. Send SMS via 2Factor.in direct endpoint (sends exactly our OTP)
-    sms_sent = False
-    sms_error = None
-    api_key = settings.TWO_FACTOR_API_KEY
+    # 2. Send OTP SMS via 2Factor.in AUTOGEN — uses their pre-approved DLT
+    #    template, so delivery works without DLT registration on our side.
+    #    AUTOGEN owns the OTP value; we keep the session id for verification.
+    try:
+        session_id, _ = await send_otp_autogen(body.mobile_number)
+    except TwoFactorError as exc:
+        print(f"\n[OTP FALLBACK] AUTOGEN SMS failed: {exc}")
+        print(f"[OTP FALLBACK] Use this OTP: {otp}\n")
+        session_id = f"dev_{otp}"
 
-    if not api_key or api_key == "YOUR_2FACTOR_IN_API_KEY_HERE":
-        # Dev mode — no real API key, print to console
-        print(f"\n[DEV OTP] SMS not sent. Admin OTP for {body.mobile_number}: {otp}\n")
-        sms_sent = True
-    else:
-        try:
-            import httpx
-            url = f"https://2factor.in/API/V1/{api_key}/SMS/{body.mobile_number}/{otp}"
-            async with httpx.AsyncClient(timeout=20.0) as client:
-                resp = await client.get(url)
-            data = resp.json()
-            if data.get("Status") == "Success":
-                sms_sent = True
-            else:
-                sms_error = data.get("Details", "2Factor error")
-                print(f"\n[OTP FALLBACK] SMS failed: {sms_error}")
-                print(f"[OTP FALLBACK] Use this OTP: {otp}\n")
-        except Exception as exc:
-            sms_error = str(exc)
-            print(f"\n[OTP FALLBACK] SMS exception: {sms_error}")
-            print(f"[OTP FALLBACK] Use this OTP: {otp}\n")
-
-    # 3. Store OTP hash in database
+    # 3. Store OTP hash + 2Factor session id in database
     otp_record = OTPVerification(
         user_id=user.id,
         otp_hash=otp_hash,
+        session_id=session_id,
         expires_at=expires_at,
         attempt_count=0,
         purpose="admin_login",
@@ -213,7 +199,7 @@ async def admin_otp_request(
         db, "AUTH_OTP_REQUESTED", ip, "success",
         actor_id=user.id,
         target_resource="otp_verifications",
-        metadata={"sms_sent": sms_sent, "sms_error": sms_error},
+        metadata={"sms_channel": "autogen" if not session_id.startswith("dev_") else "dev_fallback"},
     )
     return _ok
 
@@ -281,8 +267,16 @@ async def admin_otp_verify(
             detail="Maximum attempts exceeded. Please request a new OTP.",
         )
 
-    # Constant-time HMAC comparison
-    if not verify_otp(otp_record.otp_hash, body.otp):
+    # Dev session (AUTOGEN unavailable) or a legacy record without a session
+    # id — fall back to local constant-time HMAC comparison of the stored hash
+    session_id = otp_record.session_id or ""
+    if session_id.startswith("dev_") or not session_id:
+        otp_valid = verify_otp(otp_record.otp_hash, body.otp)
+    else:
+        # AUTOGEN session — 2Factor owns the OTP value, verify server-side
+        otp_valid = await verify_otp_autogen(session_id, body.otp)
+
+    if not otp_valid:
         remaining = max(0, OTP_MAX_ATTEMPTS - otp_record.attempt_count)
         await append_audit_log(
             db, "AUTH_OTP_VERIFY_FAILURE", ip, "failure",
