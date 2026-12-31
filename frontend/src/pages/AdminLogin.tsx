@@ -1,5 +1,7 @@
 /**
- * Admin login — username + password, same as officer/analyst.
+ * Admin login — step 1 of mobile-number OTP auth.
+ * Entering the registered mobile number sends an OTP; verification
+ * happens at /admin/otp-verify (AdminOTPVerify.tsx).
  * Accessed at /admin
  */
 import { useState } from 'react'
@@ -7,46 +9,37 @@ import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Lock, Eye, EyeOff } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAuth } from '@/stores/authStore'
 import { api } from '@/api'
 import Radar from '@/components/react-bits/Radar/Radar'
 
 const schema = z.object({
-  username: z.string().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password is required'),
+  mobile_number: z.string().regex(/^\d{10}$/, 'Enter a valid 10-digit mobile number'),
 })
 type FormData = z.infer<typeof schema>
 
 export default function AdminLogin() {
   const navigate = useNavigate()
-  const { setUser } = useAuth()
 
-  const [showPass, setShowPass] = useState(false)
   const [error, setError]       = useState<string | null>(null)
   const [loading, setLoading]   = useState(false)
 
   const form = useForm<FormData>({ resolver: zodResolver(schema) })
 
-  async function handleLogin(data: FormData) {
+  async function handleSendOTP(data: FormData) {
     setError(null)
     setLoading(true)
     try {
-      const res = await api.auth.login({ username: data.username, password: data.password })
-      if (res.user.role !== 'admin') {
-        setError('This login is for admins only. Use /login for officer or analyst.')
-        return
-      }
-      setUser(res.user)
-      navigate('/admin/dashboard', { replace: true })
+      await api.auth.adminOTPRequest({ mobile_number: data.mobile_number })
+      navigate('/admin/otp-verify', { state: { mobile: data.mobile_number } })
     } catch (err: unknown) {
       const msg = err && typeof err === 'object' && 'message' in err
         ? (err as { message: string }).message
-        : 'Invalid credentials'
+        : 'Failed to send OTP'
       setError(msg)
     } finally {
       setLoading(false)
@@ -88,7 +81,7 @@ export default function AdminLogin() {
               Provenance
             </h1>
             <p className="text-text-muted text-xs font-mono">
-              Admin access — enter your admin credentials
+              Admin access — enter your registered mobile number
             </p>
           </div>
 
@@ -103,40 +96,19 @@ export default function AdminLogin() {
           )}
 
           {/* Form */}
-          <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(handleSendOTP)} className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="font-mono text-xs text-text-muted tracking-wider">USERNAME</Label>
+              <Label className="font-mono text-xs text-text-muted tracking-wider">MOBILE NUMBER</Label>
               <Input
-                {...form.register('username')}
-                placeholder="Admin username"
-                autoComplete="username"
+                {...form.register('mobile_number')}
+                type="tel"
+                inputMode="numeric"
+                placeholder="10-digit mobile number"
+                autoComplete="tel"
                 className="font-mono bg-bg-primary border-border text-text-primary placeholder:text-text-muted"
               />
-              {form.formState.errors.username && (
-                <p className="text-critical text-xs font-mono">{form.formState.errors.username.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="font-mono text-xs text-text-muted tracking-wider">PASSWORD</Label>
-              <div className="relative">
-                <Input
-                  {...form.register('password')}
-                  type={showPass ? 'text' : 'password'}
-                  placeholder="Admin password"
-                  autoComplete="current-password"
-                  className="pr-10 font-mono bg-bg-primary border-border text-text-primary placeholder:text-text-muted"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(p => !p)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
-                >
-                  {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {form.formState.errors.password && (
-                <p className="text-critical text-xs font-mono">{form.formState.errors.password.message}</p>
+              {form.formState.errors.mobile_number && (
+                <p className="text-critical text-xs font-mono">{form.formState.errors.mobile_number.message}</p>
               )}
             </div>
 
@@ -146,7 +118,7 @@ export default function AdminLogin() {
               className="w-full font-mono text-xs tracking-wider btn-cyber"
               style={{ borderColor: 'rgba(139,92,246,0.5)', color: 'var(--color-accent-violet)' }}
             >
-              {loading ? 'AUTHENTICATING...' : 'LOGIN →'}
+              {loading ? 'SENDING...' : 'SEND OTP →'}
             </Button>
           </form>
 
